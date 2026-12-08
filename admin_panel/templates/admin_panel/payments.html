@@ -1,0 +1,107 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Payment Management - Millet Mart Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-credit-card text-success me-2"></i>Payment Management
+        </h2>
+        <p class="text-muted mb-0">Audit customer transactions, simulate payment settlements, and review revenue intake</p>
+    </div>
+    <div class="card border-0 bg-white shadow-sm px-4 py-2 text-end" style="border-radius: 10px;">
+        <span class="small text-muted text-uppercase fw-semibold">Total Revenue Collected</span>
+        <span class="fs-4 fw-bolder text-success">₹{{ total_collected }}</span>
+    </div>
+</div>
+
+<!-- METHOD FILTER -->
+<div class="d-flex gap-2 mb-4">
+    <a href="{% url 'admin_payments' %}" class="btn btn-sm {% if method_filter == 'all' %}btn-dark{% else %}btn-outline-dark{% endif %}">
+        All Methods
+    </a>
+    {% for m in methods %}
+        <a href="{% url 'admin_payments' %}?method={{ m }}" class="btn btn-sm {% if method_filter == m %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            {{ m }}
+        </a>
+    {% endfor %}
+</div>
+
+<!-- PAYMENTS TABLE -->
+<div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Payment ID</th>
+                    <th>Order Code</th>
+                    <th>Customer Name</th>
+                    <th>Amount Paid</th>
+                    <th>Payment Method</th>
+                    <th>Status</th>
+                    <th>Transaction Reference</th>
+                    <th>Payment Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in payments %}
+                    <tr>
+                        <td><strong>#PAY-{{ p.id }}</strong></td>
+                        <td>
+                            <a href="{% url 'admin_order_detail' p.order.id %}" class="fw-bold text-success text-decoration-none">
+                                #{{ p.order.order_code }}
+                            </a>
+                        </td>
+                        <td>
+                            <strong class="text-dark">{{ p.order.delivery_name }}</strong>
+                            <small class="text-muted d-block">({{ p.order.user.username }})</small>
+                        </td>
+                        <td>
+                            <strong class="text-dark fs-6">₹{{ p.amount }}</strong>
+                        </td>
+                        <td>
+                            {% if p.payment_method == 'UPI' %}
+                                <span class="badge bg-primary px-2 py-1"><i class="fa-solid fa-mobile-screen me-1"></i>UPI</span>
+                            {% elif p.payment_method == 'Credit/Debit Card' %}
+                                <span class="badge bg-info text-dark px-2 py-1"><i class="fa-solid fa-credit-card me-1"></i>Card</span>
+                            {% else %}
+                                <span class="badge bg-secondary px-2 py-1"><i class="fa-solid fa-hand-holding-dollar me-1"></i>COD</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if p.payment_status == 'Completed' %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                    <i class="fa-solid fa-circle-check me-1"></i> Completed
+                                </span>
+                            {% elif p.payment_status == 'Pending' %}
+                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1">
+                                    <i class="fa-solid fa-hourglass-half me-1"></i> Pending
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                                    <i class="fa-solid fa-circle-xmark me-1"></i> Failed
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <code>{{ p.transaction_reference|default:"-" }}</code>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold">{{ p.payment_date|date:"d M Y" }}</div>
+                            <small class="text-muted">{{ p.payment_date|date:"h:i A" }}</small>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-receipt fa-3x mb-3 d-block"></i>
+                            No payment records found.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

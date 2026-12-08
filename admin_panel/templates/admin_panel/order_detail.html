@@ -1,0 +1,120 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Order #{{ order.order_code }} Details - Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-file-invoice text-success me-2"></i>Order Management: #{{ order.order_code }}
+        </h2>
+        <p class="text-muted mb-0">Customer: <strong>{{ order.delivery_name }}</strong> (User: {{ order.user.username }})</p>
+    </div>
+    <a href="{% url 'admin_orders' %}" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back to All Orders
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Left: Order Items & Financials -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px; overflow: hidden;">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0">Order Line Items</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Unit Price</th>
+                            <th>Quantity</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.product_name }}</strong>
+                                    {% if item.product %}
+                                        <small class="text-muted d-block">Current Stock in Warehouse: {{ item.product.stock_quantity }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>₹{{ item.price }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td class="text-end fw-bold text-success">₹{{ item.subtotal }}</td>
+                            </tr>
+                        {% endfor %}
+                        <tr>
+                            <td colspan="3" class="text-end text-muted">Items Subtotal:</td>
+                            <td class="text-end fw-semibold">₹{{ order.total_amount }}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end text-muted">Delivery Charges:</td>
+                            <td class="text-end fw-semibold">{% if order.delivery_charge == 0 %}FREE{% else %}₹{{ order.delivery_charge }}{% endif %}</td>
+                        </tr>
+                        <tr class="table-light">
+                            <td colspan="3" class="text-end fw-bold">Grand Total:</td>
+                            <td class="text-end fw-bolder text-success fs-5">₹{{ order.grand_total }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Update Status & Delivery Info -->
+    <div class="col-lg-4">
+        <!-- Status Transition Box -->
+        <div class="card border-0 shadow-sm mb-3" style="border-radius: 12px;">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-dark text-uppercase small mb-3">Update Order Status</h6>
+                
+                <form method="POST" action="{% url 'admin_orders' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="order_id" value="{{ order.id }}">
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Current Lifecycle State:</label>
+                        <select name="order_status" class="form-select form-select-lg">
+                            {% for st in status_choices %}
+                                <option value="{{ st }}" {% if order.order_status == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Update Status
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Payment Info Card -->
+        <div class="card border-0 shadow-sm mb-3" style="border-radius: 12px;">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-dark text-uppercase small mb-3">Payment Record</h6>
+                <div class="mb-2"><strong>Method:</strong> {{ payment.payment_method|default:"N/A" }}</div>
+                <div class="mb-2"><strong>Status:</strong> <span class="badge bg-success">{{ payment.payment_status }}</span></div>
+                <div class="mb-2"><strong>Amount:</strong> ₹{{ payment.amount }}</div>
+                <div class="mb-2"><strong>Date:</strong> {{ payment.payment_date|date:"d M Y, h:i A" }}</div>
+                <div class="mb-0"><strong>Reference:</strong> <code>{{ payment.transaction_reference|default:"N/A" }}</code></div>
+            </div>
+        </div>
+
+        <!-- Shipping Destination -->
+        <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-dark text-uppercase small mb-3">Shipping Address</h6>
+                <p class="mb-0 text-secondary">
+                    <strong>{{ order.delivery_name }}</strong><br>
+                    <i class="fa-solid fa-phone me-1 text-muted"></i> {{ order.phone }}<br>
+                    {{ order.address }}<br>
+                    {{ order.city }}, {{ order.district }} - <strong>{{ order.pin_code }}</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

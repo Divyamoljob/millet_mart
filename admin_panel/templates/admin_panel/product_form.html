@@ -1,0 +1,125 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}{{ title }} - Millet Mart Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-pen-nib text-success me-2"></i>{{ title }}
+        </h2>
+        <p class="text-muted mb-0">Fill in the product specifications, pricing, stock levels, and health details</p>
+    </div>
+    <a href="{% url 'admin_products' %}" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back to Products
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+            <div class="card-body p-4 p-md-5">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Product Name <span class="text-danger">*</span></label>
+                            {{ form.name }}
+                            {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                            {{ form.category }}
+                            {% if form.category.errors %}<div class="text-danger small">{{ form.category.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Short Description <span class="text-danger">*</span></label>
+                            {{ form.description }}
+                            {% if form.description.errors %}<div class="text-danger small">{{ form.description.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Ingredients <span class="text-danger">*</span></label>
+                            {{ form.ingredients }}
+                            <small class="text-muted">List key grains, millets, and natural components</small>
+                            {% if form.ingredients.errors %}<div class="text-danger small">{{ form.ingredients.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Health Benefits <span class="text-danger">*</span></label>
+                            {{ form.health_benefits }}
+                            <small class="text-muted">Key nutritional highlights (fiber, calcium, low glycemic index)</small>
+                            {% if form.health_benefits.errors %}<div class="text-danger small">{{ form.health_benefits.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Package Weight <span class="text-danger">*</span></label>
+                            {{ form.weight }}
+                            {% if form.weight.errors %}<div class="text-danger small">{{ form.weight.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Price (₹) <span class="text-danger">*</span></label>
+                            {{ form.price }}
+                            {% if form.price.errors %}<div class="text-danger small">{{ form.price.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Current Stock <span class="text-danger">*</span></label>
+                            {{ form.stock_quantity }}
+                            {% if form.stock_quantity.errors %}<div class="text-danger small">{{ form.stock_quantity.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Minimum Stock Alert <span class="text-danger">*</span></label>
+                            {{ form.minimum_stock }}
+                            {% if form.minimum_stock.errors %}<div class="text-danger small">{{ form.minimum_stock.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <!-- Image Upload and Preview -->
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Product Image</label>
+                            {{ form.image }}
+                            <small class="text-muted">Upload high quality PNG or JPG product photo</small>
+                            {% if form.image.errors %}<div class="text-danger small">{{ form.image.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-md-4 text-center">
+                            <label class="form-label fw-semibold d-block">Image Preview</label>
+                            {% if product %}
+                                <img id="image-preview" src="{{ product.image_url }}" alt="Preview" class="rounded border p-1" style="max-height: 120px; max-width: 100%; object-fit: cover;">
+                            {% else %}
+                                <img id="image-preview" src="#" alt="Preview" class="rounded border p-1" style="max-height: 120px; max-width: 100%; object-fit: cover; display: none;">
+                                <div id="no-img-text" class="text-muted small py-4 border rounded bg-light">No image chosen</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <div class="form-check form-switch fs-5">
+                                {{ form.is_available }}
+                                <label class="form-check-label fs-6 fw-semibold ms-2" for="{{ form.is_available.id_for_label }}">
+                                    Available for Customer Purchase (Publish on store)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'admin_products' %}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary-custom btn-lg">
+                            <i class="fa-solid fa-floppy-disk me-2"></i> {{ action }} Product
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

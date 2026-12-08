@@ -1,0 +1,241 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Admin Dashboard - Millet Mart{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-gauge-high text-success me-2"></i>Admin Dashboard
+        </h2>
+        <p class="text-muted mb-0">Overview of store statistics, inventory, orders, and sales performance</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'admin_product_add' %}" class="btn btn-primary-custom">
+            <i class="fa-solid fa-plus me-1"></i> Add Product
+        </a>
+        <a href="{% url 'admin_reports' %}" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-chart-pie me-1"></i> Reports
+        </a>
+    </div>
+</div>
+
+<!-- 7 SUMMARY KPI CARDS -->
+<div class="row g-3 mb-4">
+    <!-- 1. Total Users -->
+    <div class="col-xl-3 col-md-6">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Total Users</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ total_users }}</h3>
+                </div>
+                <div class="admin-kpi-icon kpi-blue">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_users' %}" class="small text-primary text-decoration-none d-block mt-2">
+                Manage Customers <i class="fa-solid fa-chevron-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. Total Products -->
+    <div class="col-xl-3 col-md-6">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Total Products</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ total_products }}</h3>
+                </div>
+                <div class="admin-kpi-icon kpi-green">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_products' %}" class="small text-success text-decoration-none d-block mt-2">
+                Manage Products <i class="fa-solid fa-chevron-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- 3. Available Stock -->
+    <div class="col-xl-3 col-md-6">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Available Stock</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ available_stock }} <span class="fs-6 text-muted">units</span></h3>
+                </div>
+                <div class="admin-kpi-icon kpi-gold">
+                    <i class="fa-solid fa-warehouse"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_stock' %}" class="small text-warning text-decoration-none d-block mt-2">
+                Inventory Control <i class="fa-solid fa-chevron-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- 4. Total Sales -->
+    <div class="col-xl-3 col-md-6">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Total Sales</span>
+                    <h3 class="fw-bold text-success mt-1 mb-0">₹{{ total_sales }}</h3>
+                </div>
+                <div class="admin-kpi-icon kpi-green">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_payments' %}" class="small text-success text-decoration-none d-block mt-2">
+                View Payments <i class="fa-solid fa-chevron-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- 5. Total Orders -->
+    <div class="col-xl-4 col-md-4">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Total Orders</span>
+                    <h4 class="fw-bold text-dark mt-1 mb-0">{{ total_orders }}</h4>
+                </div>
+                <div class="admin-kpi-icon kpi-purple">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_orders' %}" class="small text-secondary text-decoration-none d-block mt-2">
+                All Orders <i class="fa-solid fa-chevron-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- 6. Pending Orders -->
+    <div class="col-xl-4 col-md-4">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Pending Orders</span>
+                    <h4 class="fw-bold text-danger mt-1 mb-0">{{ pending_orders }}</h4>
+                </div>
+                <div class="admin-kpi-icon kpi-red">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_orders' %}?status=Pending" class="small text-danger text-decoration-none d-block mt-2">
+                Review Pending <i class="fa-solid fa-chevron-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- 7. Completed Orders -->
+    <div class="col-xl-4 col-md-4">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Completed Orders</span>
+                    <h4 class="fw-bold text-success mt-1 mb-0">{{ completed_orders }}</h4>
+                </div>
+                <div class="admin-kpi-icon kpi-green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_orders' %}?status=Delivered" class="small text-success text-decoration-none d-block mt-2">
+                Delivered Orders <i class="fa-solid fa-chevron-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- RECENT ORDERS & LOW STOCK ALERTS -->
+<div class="row g-4">
+    <!-- Recent Customer Orders -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-dark mb-0">
+                    <i class="fa-solid fa-clock-rotate-left text-success me-2"></i>Recent Orders
+                </h5>
+                <a href="{% url 'admin_orders' %}" class="btn btn-sm btn-outline-custom">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                            <tr>
+                                <td><strong class="text-success">#{{ order.order_code }}</strong></td>
+                                <td>
+                                    <div class="fw-semibold">{{ order.delivery_name }}</div>
+                                    <small class="text-muted">{{ order.city }}</small>
+                                </td>
+                                <td><small>{{ order.order_date|date:"d M, h:i A" }}</small></td>
+                                <td><strong class="text-dark">₹{{ order.grand_total }}</strong></td>
+                                <td>
+                                    <span class="badge {% if order.order_status == 'Confirmed' %}bg-primary{% elif order.order_status == 'Delivered' %}bg-success{% elif order.order_status == 'Cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                        {{ order.order_status }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'admin_order_detail' order.id %}" class="btn btn-sm btn-outline-secondary">
+                                        Manage
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-muted">No recent orders available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Inventory Alerts -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-dark mb-0">
+                    <i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>Stock Alerts
+                </h5>
+                <a href="{% url 'admin_stock' %}" class="btn btn-sm btn-outline-secondary">Manage Stock</a>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for p in low_stock_products %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center p-3">
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ p.name }}</h6>
+                                <small class="text-muted">Min Threshold: {{ p.minimum_stock }} units</small>
+                            </div>
+                            <div class="text-end">
+                                {% if p.stock_quantity == 0 %}
+                                    <span class="badge bg-danger">0 Left (Out)</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">{{ p.stock_quantity }} Left (Low)</span>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-center py-4 text-muted">
+                            <i class="fa-solid fa-circle-check text-success fa-2x mb-2 d-block"></i>
+                            All products have healthy inventory levels!
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

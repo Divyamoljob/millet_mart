@@ -1,0 +1,176 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}User Management - Millet Mart Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-users text-primary me-2"></i>User Management
+        </h2>
+        <p class="text-muted mb-0">View registered customers, search profiles, and manage account activation status</p>
+    </div>
+    <span class="badge bg-primary fs-6 px-3 py-2">
+        {{ users|length }} Registered Customers
+    </span>
+</div>
+
+<!-- SEARCH BAR -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+    <div class="card-body p-3">
+        <form method="GET" action="{% url 'admin_users' %}" class="row g-2 align-items-center">
+            <div class="col-md-9">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" name="q" class="form-control border-start-0" placeholder="Search by name, username, email, phone number..." value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-custom w-100">Search</button>
+                {% if query %}
+                    <a href="{% url 'admin_users' %}" class="btn btn-outline-secondary" title="Clear Search">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- USERS TABLE -->
+<div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>User ID</th>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>City / District</th>
+                    <th>Joined Date</th>
+                    <th>Status</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td><strong>#{{ u.id }}</strong></td>
+                        <td>
+                            <strong class="text-dark">{{ u.profile.full_name|default:u.first_name|default:u.username }}</strong>
+                        </td>
+                        <td><code>{{ u.username }}</code></td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.profile.phone|default:"-" }}</td>
+                        <td>
+                            {% if u.profile.city %}
+                                {{ u.profile.city }}, {{ u.profile.district }}
+                            {% else %}
+                                <span class="text-muted small">Not provided</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ u.date_joined|date:"d M Y" }}</small></td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                    <i class="fa-solid fa-circle-check me-1"></i> Active
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                                    <i class="fa-solid fa-ban me-1"></i> Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <!-- Activate/Deactivate Toggle -->
+                                <form method="POST" action="{% url 'admin_users' %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="user_id" value="{{ u.id }}">
+                                    <input type="hidden" name="action" value="toggle_status">
+                                    {% if u.is_active %}
+                                        <button type="submit" class="btn btn-sm btn-outline-warning" title="Deactivate Account">
+                                            <i class="fa-solid fa-user-slash"></i>
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Activate Account">
+                                            <i class="fa-solid fa-user-check"></i>
+                                        </button>
+                                    {% endif %}
+                                </form>
+
+                                <!-- View Details Modal Trigger -->
+                                <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#userModal{{ u.id }}" title="View User Details">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+
+                                <!-- Delete User Trigger -->
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteUserModal{{ u.id }}" title="Delete User">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+
+                            <!-- User Details Modal -->
+                            <div class="modal fade" id="userModal{{ u.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content text-start">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title fw-bold">Customer Details: {{ u.username }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="mb-2"><strong>Full Name:</strong> {{ u.profile.full_name|default:u.username }}</div>
+                                            <div class="mb-2"><strong>Email:</strong> {{ u.email }}</div>
+                                            <div class="mb-2"><strong>Phone:</strong> {{ u.profile.phone|default:"N/A" }}</div>
+                                            <div class="mb-2"><strong>Delivery Address:</strong> {{ u.profile.address|default:"N/A" }}</div>
+                                            <div class="mb-2"><strong>City & District:</strong> {{ u.profile.city }}, {{ u.profile.district }} - {{ u.profile.pin_code }}</div>
+                                            <div class="mb-2"><strong>Total Orders Placed:</strong> {{ u.orders.count }}</div>
+                                            <div class="mb-0"><strong>Joined:</strong> {{ u.date_joined|date:"F d, Y h:i A" }}</div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Delete User Modal -->
+                            <div class="modal fade" id="deleteUserModal{{ u.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content text-start">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title fw-bold text-danger">Delete Customer</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            Are you sure you want to delete user <strong>{{ u.username }}</strong>? All their past order records will be affected.
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <form method="POST" action="{% url 'admin_users' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="user_id" value="{{ u.id }}">
+                                                <input type="hidden" name="action" value="delete">
+                                                <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-user-xmark fa-3x mb-3 d-block"></i>
+                            No users found matching the query.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

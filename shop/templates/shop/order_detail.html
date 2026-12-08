@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Details #{{ order.order_code }} - Millet Mart{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold text-success mb-1">
+                <i class="fa-solid fa-file-invoice me-2"></i>Order #{{ order.order_code }}
+            </h2>
+            <p class="text-muted mb-0">Placed on {{ order.order_date|date:"F d, Y at h:i A" }}</p>
+        </div>
+        <a href="{% url 'my_orders' %}" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Orders
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Order Items -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px; overflow: hidden;">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="fw-bold text-dark mb-0">Items in this Order</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img src="{{ item.image_url }}" alt="{{ item.product_name }}" class="order-thumb-img" onerror="this.onerror=null;this.src='/static/images/products/default_product.jpg';">
+                                            <div>
+                                                <strong class="text-dark">{{ item.product_name }}</strong>
+                                                {% if item.product %}
+                                                    <small class="text-muted d-block">{{ item.product.weight }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>₹{{ item.price }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td class="text-end fw-bold text-success">₹{{ item.subtotal }}</td>
+                                </tr>
+                            {% endfor %}
+                            <tr>
+                                <td colspan="3" class="text-end text-muted">Subtotal:</td>
+                                <td class="text-end fw-semibold">₹{{ order.total_amount }}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end text-muted">Delivery Charges:</td>
+                                <td class="text-end fw-semibold">
+                                    {% if order.delivery_charge == 0 %}FREE{% else %}₹{{ order.delivery_charge }}{% endif %}
+                                </td>
+                            </tr>
+                            <tr class="table-light">
+                                <td colspan="3" class="text-end fw-bold">Grand Total:</td>
+                                <td class="text-end fw-bolder text-success fs-5">₹{{ order.grand_total }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Details -->
+        <div class="col-lg-4">
+            <!-- Status Card -->
+            <div class="card border-0 shadow-sm mb-3" style="border-radius: 12px;">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-dark text-uppercase small mb-3">Order Status</h6>
+                    <div class="mb-3">
+                        {% if order.order_status == 'Confirmed' %}
+                            <span class="badge bg-primary fs-6 px-3 py-2"><i class="fa-solid fa-check me-1"></i>Confirmed</span>
+                        {% elif order.order_status == 'Processing' %}
+                            <span class="badge bg-info text-dark fs-6 px-3 py-2"><i class="fa-solid fa-spinner me-1"></i>Processing</span>
+                        {% elif order.order_status == 'Shipped' %}
+                            <span class="badge bg-warning text-dark fs-6 px-3 py-2"><i class="fa-solid fa-truck me-1"></i>Shipped</span>
+                        {% elif order.order_status == 'Delivered' %}
+                            <span class="badge bg-success fs-6 px-3 py-2"><i class="fa-solid fa-circle-check me-1"></i>Delivered</span>
+                        {% elif order.order_status == 'Cancelled' %}
+                            <span class="badge bg-danger fs-6 px-3 py-2"><i class="fa-solid fa-ban me-1"></i>Cancelled</span>
+                        {% endif %}
+                    </div>
+                    <hr>
+                    <h6 class="fw-bold text-dark text-uppercase small mb-2">Payment Info</h6>
+                    <div class="small text-muted mb-1">Method: <strong>{{ payment.payment_method|default:"N/A" }}</strong></div>
+                    <div class="small text-muted mb-1">Status: <span class="badge bg-success">{{ payment.payment_status }}</span></div>
+                    {% if payment.transaction_reference %}
+                        <div class="small text-muted">Ref: <code>{{ payment.transaction_reference }}</code></div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Delivery Address Card -->
+            <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-dark text-uppercase small mb-3">Delivery Address</h6>
+                    <p class="mb-0 text-secondary small">
+                        <strong class="text-dark">{{ order.delivery_name }}</strong><br>
+                        <i class="fa-solid fa-phone me-1 text-muted"></i> {{ order.phone }}<br>
+                        {{ order.address }}<br>
+                        {{ order.city }}, {{ order.district }} - <strong>{{ order.pin_code }}</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

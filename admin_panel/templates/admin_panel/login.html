@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Portal Login - Millet Mart{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg overflow-hidden" style="border-radius: 18px; border: 1px solid rgba(45, 106, 79, 0.2);">
+                <div class="card-header py-4 text-center text-white" style="background: linear-gradient(135deg, #102916 0%, #1a4d2e 100%);">
+                    <div class="mb-2">
+                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">
+                            <i class="fa-solid fa-shield-halved me-1"></i> Admin Portal
+                        </span>
+                    </div>
+                    <h3 class="fw-bold mb-1">Millet Mart Management</h3>
+                    <p class="small text-white-50 mb-0">Authorized Administrator Access Only</p>
+                </div>
+
+                <div class="card-body p-4 p-md-5" style="background: rgba(255, 255, 255, 0.95);">
+                    <form method="POST" action="{% url 'admin_login' %}">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold text-dark">
+                                Admin Username or Email
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fa-solid fa-user-shield text-muted"></i>
+                                </span>
+                                <input type="text" name="username" class="form-control" placeholder="admin or admin@milletmart.com" required autofocus>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-dark">
+                                Administrator Password
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fa-solid fa-lock text-muted"></i>
+                                </span>
+                                <input type="password" name="password" id="adminPwd" class="form-control" placeholder="Enter admin password" required>
+                                <button class="btn btn-outline-secondary toggle-admin-pwd" type="button" title="Show/Hide Password">
+                                    <i class="fa-solid fa-eye text-muted"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary-custom btn-lg py-3">
+                                <i class="fa-solid fa-right-to-bracket me-2"></i> Log In to Admin Panel
+                            </button>
+                        </div>
+
+                        <div class="text-center mt-3 pt-3 border-top">
+                            <a href="{% url 'dashboard' %}" class="text-decoration-none small text-muted">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Return to Storefront
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const pwdInput = document.getElementById('adminPwd');
+    const toggleBtn = document.querySelector('.toggle-admin-pwd');
+    if (pwdInput && toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+            const icon = this.querySelector('i');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                pwdInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

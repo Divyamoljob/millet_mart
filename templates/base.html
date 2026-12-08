@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Millet Mart - Healthy Powdered Food Store{% endblock %}</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Custom Millet Mart CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="{% url 'dashboard' %}">
+                <i class="fa-solid fa-wheat-awn text-success"></i>
+                <span>Millet</span>Mart
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#milletNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="milletNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                            <i class="fa-solid fa-house me-1"></i> Home / Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom {% if request.resolver_match.url_name == 'products' %}active{% endif %}" href="{% url 'products' %}">
+                            <i class="fa-solid fa-box-open me-1"></i> Products
+                        </a>
+                    </li>
+                    {% if user.is_authenticated and not user.is_staff %}
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom {% if request.resolver_match.url_name == 'my_orders' %}active{% endif %}" href="{% url 'my_orders' %}">
+                            <i class="fa-solid fa-clock-rotate-left me-1"></i> My Orders
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'profile' %}">
+                            <i class="fa-solid fa-user-circle me-1"></i> Profile
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+
+                <ul class="navbar-nav align-items-center">
+                    {% if user.is_authenticated %}
+                        {% if not user.is_staff %}
+                        <!-- Cart Link with Badge -->
+                        <li class="nav-item me-3">
+                            <a class="btn btn-outline-custom position-relative" href="{% url 'cart' %}">
+                                <i class="fa-solid fa-cart-shopping me-1"></i> Cart
+                                <span class="cart-badge">{{ cart_item_count|default:"0" }}</span>
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- Welcome & User Dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle nav-link-custom" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-circle-user text-success me-1"></i>
+                                Hi, <strong>{{ user.first_name|default:user.username }}</strong>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                {% if user.is_staff %}
+                                    <li><a class="dropdown-item" href="{% url 'admin_dashboard' %}"><i class="fa-solid fa-shield-halved text-primary me-2"></i> Admin Panel</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="{% url 'admin_logout' %}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Admin Logout</a></li>
+                                {% else %}
+                                    <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fa-solid fa-id-card me-2"></i> My Profile</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'my_orders' %}"><i class="fa-solid fa-bag-shopping me-2"></i> Order History</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Logout</a></li>
+                                {% endif %}
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item me-2">
+                            <a class="nav-link nav-link-custom" href="{% url 'login' %}">
+                                <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item me-2">
+                            <a class="btn btn-primary-custom" href="{% url 'register' %}">
+                                <i class="fa-solid fa-user-plus me-1"></i> Register
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-outline-secondary" href="{% url 'admin_login' %}" title="Administrator Access">
+                                <i class="fa-solid fa-lock"></i> Admin
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ALERT MESSAGES -->
+    <div class="container mt-3">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'warning' %}warning{% elif message.tags == 'info' %}info{% else %}success{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% elif message.tags == 'warning' %}fa-triangle-exclamation{% elif message.tags == 'info' %}fa-circle-info{% else %}fa-circle-check{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- MAIN BODY CONTENT -->
+    <main class="py-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="fw-bold mb-3 text-white">
+                        <i class="fa-solid fa-wheat-awn text-warning me-2"></i>Millet Mart
+                    </h5>
+                    <p class="small text-light opacity-75">
+                        Your trusted store for 100% pure, natural, and nutrient-rich powdered foods. Promoting healthy living through traditional superfoods, ancient millets, and fiber-packed grain powders.
+                    </p>
+                    <div class="d-flex gap-3 mt-3">
+                        <span class="badge bg-success bg-opacity-25 text-light border border-light border-opacity-25 p-2"><i class="fa-solid fa-seedling me-1"></i> 100% Organic</span>
+                        <span class="badge bg-success bg-opacity-25 text-light border border-light border-opacity-25 p-2"><i class="fa-solid fa-shield-heart me-1"></i> Preservative Free</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="fw-bold text-white mb-3">Quick Links</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="{% url 'dashboard' %}">Home / Dashboard</a></li>
+                        <li class="mb-2"><a href="{% url 'products' %}">All Products</a></li>
+                        <li class="mb-2"><a href="{% url 'cart' %}">Shopping Cart</a></li>
+                        <li class="mb-2"><a href="{% url 'my_orders' %}">Order History</a></li>
+                        <li class="mb-2"><a href="{% url 'profile' %}">Customer Profile</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="fw-bold text-white mb-3">Popular Powders</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><i class="fa-solid fa-check text-warning me-2"></i>Ragi Powder (Finger Millet)</li>
+                        <li class="mb-2"><i class="fa-solid fa-check text-warning me-2"></i>Corn Powder (Sweet Maize)</li>
+                        <li class="mb-2"><i class="fa-solid fa-check text-warning me-2"></i>Oats & Bajra Powders</li>
+                        <li class="mb-2"><i class="fa-solid fa-check text-warning me-2"></i>Multi-Millet Super Blend</li>
+                        <li class="mb-2"><i class="fa-solid fa-check text-warning me-2"></i>Jowar & Rice Powders</li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <p class="small text-light opacity-75 mb-0">
+                        <i class="fa-solid fa-envelope me-2 text-warning"></i>contact@milletmart.local<br>
+                        <i class="fa-solid fa-phone me-2 text-warning"></i>+91 98765 43210
+                    </p>
+                </div>
+            </div>
+
+            <hr class="my-4 border-light opacity-25">
+
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start small opacity-75">
+                    &copy; 2026 Millet Mart - Healthy Powdered Food E-Commerce. All rights reserved.
+                </div>
+                <div class="col-md-6 text-center text-md-end small mt-2 mt-md-0">
+                    <a href="{% url 'admin_login' %}" class="text-light opacity-75 text-decoration-none">
+                        <i class="fa-solid fa-user-gear me-1"></i> Admin Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

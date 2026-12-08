@@ -1,0 +1,9 @@
+# Millet Mart - Dependencies
+django>=5.0,<7.0
+pillow>=10.0.0
+gunicorn>=21.2.0; sys_platform != 'win32'
+
+# Optional for MySQL database integration:
+# mysqlclient>=2.2.0
+# or
+# pymysql>=1.1.0

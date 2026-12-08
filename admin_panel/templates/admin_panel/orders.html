@@ -1,0 +1,123 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Order Management - Millet Mart Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-cart-flatbed text-success me-2"></i>Order Management
+        </h2>
+        <p class="text-muted mb-0">Track customer purchases, update fulfillment lifecycle, and handle status transitions</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'admin_orders' %}" class="btn btn-sm {% if status_filter == 'all' %}btn-dark{% else %}btn-outline-dark{% endif %}">All</a>
+        <a href="{% url 'admin_orders' %}?status=Confirmed" class="btn btn-sm {% if status_filter == 'Confirmed' %}btn-primary{% else %}btn-outline-primary{% endif %}">Confirmed</a>
+        <a href="{% url 'admin_orders' %}?status=Processing" class="btn btn-sm {% if status_filter == 'Processing' %}btn-info text-dark{% else %}btn-outline-info text-dark{% endif %}">Processing</a>
+        <a href="{% url 'admin_orders' %}?status=Shipped" class="btn btn-sm {% if status_filter == 'Shipped' %}btn-warning text-dark{% else %}btn-outline-warning text-dark{% endif %}">Shipped</a>
+        <a href="{% url 'admin_orders' %}?status=Delivered" class="btn btn-sm {% if status_filter == 'Delivered' %}btn-success{% else %}btn-outline-success{% endif %}">Delivered</a>
+        <a href="{% url 'admin_orders' %}?status=Cancelled" class="btn btn-sm {% if status_filter == 'Cancelled' %}btn-danger{% else %}btn-outline-danger{% endif %}">Cancelled</a>
+    </div>
+</div>
+
+<!-- ORDERS TABLE -->
+<div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Order Code</th>
+                    <th>Customer</th>
+                    <th>Order Date</th>
+                    <th>Items Purchased</th>
+                    <th>Total (₹)</th>
+                    <th>Payment</th>
+                    <th>Order Status</th>
+                    <th style="min-width: 220px;">Update Status</th>
+                    <th class="text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>
+                            <strong class="text-success">#{{ order.order_code }}</strong>
+                        </td>
+                        <td>
+                            <strong class="text-dark d-block">{{ order.delivery_name }}</strong>
+                            <small class="text-muted">{{ order.phone }} | {{ order.city }}</small>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold">{{ order.order_date|date:"d M Y" }}</div>
+                            <small class="text-muted">{{ order.order_date|date:"h:i A" }}</small>
+                        </td>
+                        <td>
+                            <div class="small">
+                                {% for itm in order.items.all|slice:":2" %}
+                                    <div>{{ itm.quantity }} × {{ itm.product_name }}</div>
+                                {% endfor %}
+                                {% if order.items.count > 2 %}
+                                    <span class="text-muted smaller">+ {{ order.items.count|add:"-2" }} more</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <strong class="text-dark">₹{{ order.grand_total }}</strong>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold">{{ order.payment.payment_method|default:"N/A" }}</div>
+                            {% if order.payment.payment_status == 'Completed' %}
+                                <span class="badge bg-success">Paid</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">{{ order.payment.payment_status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if order.order_status == 'Confirmed' %}
+                                <span class="badge bg-primary"><i class="fa-solid fa-check me-1"></i>Confirmed</span>
+                            {% elif order.order_status == 'Processing' %}
+                                <span class="badge bg-info text-dark"><i class="fa-solid fa-spinner me-1"></i>Processing</span>
+                            {% elif order.order_status == 'Shipped' %}
+                                <span class="badge bg-warning text-dark"><i class="fa-solid fa-truck me-1"></i>Shipped</span>
+                            {% elif order.order_status == 'Delivered' %}
+                                <span class="badge bg-success"><i class="fa-solid fa-house-circle-check me-1"></i>Delivered</span>
+                            {% elif order.order_status == 'Cancelled' %}
+                                <span class="badge bg-danger"><i class="fa-solid fa-ban me-1"></i>Cancelled</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ order.order_status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <!-- Status Update Dropdown Form -->
+                            <form method="POST" action="{% url 'admin_orders' %}" class="d-flex align-items-center gap-1">
+                                {% csrf_token %}
+                                <input type="hidden" name="order_id" value="{{ order.id }}">
+                                <select name="order_status" class="form-select form-select-sm">
+                                    {% for st in status_choices %}
+                                        <option value="{{ st }}" {% if order.order_status == st %}selected{% endif %}>{{ st }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Save Status">
+                                    <i class="fa-solid fa-check"></i>
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'admin_order_detail' order.id %}" class="btn btn-sm btn-outline-custom" title="View Full Details">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-box-open fa-3x mb-3 d-block"></i>
+                            No orders match the selected filter.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
